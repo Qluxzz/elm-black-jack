@@ -3,7 +3,7 @@ module HandTests exposing (suite)
 import Card
 import Cards
 import Expect
-import Test exposing (Test, describe, test)
+import Test exposing (Test)
 
 
 cases : List ( ( List Card.Card, List Card.Card ), Order )
@@ -17,10 +17,10 @@ cases =
 
 suite : Test
 suite =
-    describe "Hand tests"
+    Test.describe "Hand tests"
         (List.map
             (\( ( h1, h2 ), expected ) ->
-                test (Cards.toString h1 ++ " " ++ Cards.toString h2) <|
+                Test.test (Cards.toString h1 ++ " " ++ Cards.toString h2) <|
                     \_ -> Cards.comp h1 h2 |> Expect.equal expected
             )
             cases

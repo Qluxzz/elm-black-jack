@@ -1,42 +1,26 @@
-<!DOCTYPE HTML>
-<html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1"
+    />
+    <meta name="description" content="Blackjack made in Elm" />
+    <title>♦♣ Blackjack ♥♠</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🃏</text></svg>"
+    />
+    <script type="module" src="/main.js"></script>
+  </head>
 
-<head>
-	<meta charset="UTF-8">
-	<title>♦♣ Blackjack ♥♠</title>
-	<meta name="description" content="Blackjack made in Elm">
-	<link rel="icon"
-		href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🃏</text></svg>">
-	<link rel="stylesheet" href="style.css">
-	<meta name="viewport" content="width=device-width, initial-scale=1" />
-	<script type="text/javascript" src="elm.js"></script>
-</head>
-
-<body>
-	<pre id="elm"></pre>
-	<script>
-		const statisticsKey = "statistics-v1"
-
-		const statistics = (() => {
-			const statistics = window.localStorage?.getItem(statisticsKey)
-
-			if (!statistics)
-				return null
-
-			return JSON.parse(statistics)
-		})()
-
-		const elm = Elm.Main.init({
-			node: document.getElementById("elm"), flags: {
-				statistics: statistics
-			}
-		})
-
-		elm.ports.updateStatistics.subscribe(statistics => {
-			window.localStorage?.setItem(statisticsKey, JSON.stringify(statistics))
-		})
-	</script>
-
-</body>
-
+  <body>
+    <pre id="elm"></pre>
+    <noscript>
+      This app requires JavaScript, please enable it and reload the page!
+    </noscript>
+  </body>
 </html>

@@ -4,7 +4,7 @@ import Card
 import Cards
 import Expect
 import Player
-import Test exposing (Test, describe, test)
+import Test exposing (Test)
 
 
 type alias Case =
@@ -251,10 +251,10 @@ cases =
 
 suite : Test
 suite =
-    describe "calculateWinnings"
+    Test.describe "calculateWinnings"
         (List.map
             (\{ hands, dealerHand, expectedWinnings } ->
-                test ("Player hands: " ++ String.join ", " (List.map (.cards >> Cards.toString) (Tuple.first hands :: Tuple.second hands)) ++ ", Dealer hand " ++ Cards.toString dealerHand ++ " = " ++ String.fromInt expectedWinnings) <|
+                Test.test ("Player hands: " ++ String.join ", " (List.map (.cards >> Cards.toString) (Tuple.first hands :: Tuple.second hands)) ++ ", Dealer hand " ++ Cards.toString dealerHand ++ " = " ++ String.fromInt expectedWinnings) <|
                     \_ ->
                         List.map2
                             Tuple.pair

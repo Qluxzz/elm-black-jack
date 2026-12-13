@@ -25,7 +25,7 @@ import Html
 import Html.Attributes
 import Html.Events
 import Json.Decode
-import Player exposing (Hand, HandResult(..), HandState(..), Insurance(..))
+import Player
 import Process
 import Random
 import Random.List
@@ -399,7 +399,7 @@ update msg model =
                                     model.player.hands |> Tuple.first |> .bet
                             in
                             model.player
-                                |> Player.updateCurrentHand (\h -> { h | insurance = Insured (h.bet // 2), state = Playing })
+                                |> Player.updateCurrentHand (\h -> { h | insurance = Player.Insured (h.bet // 2), state = Player.Playing })
                                 |> Player.updatePlayer (\p -> { p | money = p.money - currentBet // 2 })
             in
             ( { model
@@ -611,19 +611,19 @@ update msg model =
                                     Player.calculateWinnings bet s
                             in
                             case s of
-                                Lost ->
+                                Player.Lost ->
                                     { acc | lost = acc.lost + 1, biggestHandLost = max acc.biggestHandLost (abs w) }
 
-                                Blackjack ->
+                                Player.Blackjack ->
                                     { acc | blackjack = acc.blackjack + 1, biggestHandWon = max acc.biggestHandWon w }
 
-                                Won ->
+                                Player.Won ->
                                     { acc | won = acc.won + 1, biggestHandWon = max acc.biggestHandWon w }
 
-                                Push ->
+                                Player.Push ->
                                     { acc | push = acc.push + 1, biggestHandWon = max acc.biggestHandWon w }
 
-                                BlackjackPush ->
+                                Player.BlackjackPush ->
                                     { acc | blackjackPush = acc.blackjackPush + 1, biggestHandWon = max acc.biggestHandWon win }
                         )
                         { lost = 0, won = 0, blackjack = 0, blackjackPush = 0, push = 0, biggestHandWon = 0, biggestHandLost = 0, handsInRound = List.length combined }
@@ -638,7 +638,7 @@ update msg model =
                         (\( state, { bet, insurance } ) acc ->
                             case ( dealerHasBlackjack, insurance ) of
                                 -- Insurance only pays out if the dealer had a blackjack
-                                ( True, Insured amount ) ->
+                                ( True, Player.Insured amount ) ->
                                     acc + Player.calculateWinnings bet state + (amount * 2)
 
                                 _ ->
@@ -1081,7 +1081,7 @@ formatWinRate value =
                 ""
 
 
-handHasTwoCards : ( Hand, x ) -> Bool
+handHasTwoCards : ( Player.Hand, x ) -> Bool
 handHasTwoCards =
     Tuple.first >> (\h -> List.length h.cards >= 2)
 

@@ -1,6 +1,6 @@
 module Deck exposing (Deck, decks, takeCard, takeCards)
 
-import Card exposing (Card, Suit(..), Value(..))
+import Card exposing (Card)
 
 
 type alias Deck =
@@ -15,12 +15,12 @@ decks amount =
 
 suites : List Card.Suit
 suites =
-    [ Clubs, Diamonds, Hearts, Spades ]
+    [ Card.Clubs, Card.Diamonds, Card.Hearts, Card.Spades ]
 
 
 values : List Card.Value
 values =
-    [ Ace, Two, Three, Four, Five, Six, Seven, Eight, Nine, Ten, Jack, Queen, King ]
+    [ Card.Ace, Card.Two, Card.Three, Card.Four, Card.Five, Card.Six, Card.Seven, Card.Eight, Card.Nine, Card.Ten, Card.Jack, Card.Queen, Card.King ]
 
 
 newDeck : Deck

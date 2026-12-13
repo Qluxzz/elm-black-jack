@@ -3,30 +3,30 @@ module GameTests exposing (suite)
 import Card exposing (Card)
 import Deck
 import Expect
-import Html.Attributes as Attributes
+import Html.Attributes
 import Main
 import ProgramTest
 import SimulatedEffect.Cmd
 import SimulatedEffect.Process
 import SimulatedEffect.Task
-import Test exposing (describe, test)
+import Test
 import Test.Html.Event
-import Test.Html.Query as Query
-import Test.Html.Selector as Selector
+import Test.Html.Query
+import Test.Html.Selector
 
 
 suite : Test.Test
 suite =
-    describe "Game loop tests"
-        [ test "Game loop works" <|
+    Test.describe "Game loop tests"
+        [ Test.test "Game loop works" <|
             \_ ->
                 start (defaultSettings |> withDeck (Deck.decks 4))
                     -- Betting alternatives
                     |> ProgramTest.ensureViewHas
-                        [ Selector.exactText "$50"
-                        , Selector.exactText "$100"
-                        , Selector.exactText "$500"
-                        , Selector.exactText "$1000"
+                        [ Test.Html.Selector.exactText "$50"
+                        , Test.Html.Selector.exactText "$100"
+                        , Test.Html.Selector.exactText "$500"
+                        , Test.Html.Selector.exactText "$1000"
                         ]
                     |> clickMarker 100
                     -- Validate that the user has the expected cards
@@ -36,9 +36,9 @@ suite =
                     -- And that we're in the hit or stand phase of the game
                     |> ProgramTest.ensureView (playerHasMoney 300)
                     |> ProgramTest.ensureViewHas
-                        [ Selector.exactText "Hit"
-                        , Selector.exactText "Stand"
-                        , Selector.exactText "Double down"
+                        [ Test.Html.Selector.exactText "Hit"
+                        , Test.Html.Selector.exactText "Stand"
+                        , Test.Html.Selector.exactText "Double down"
                         ]
                     |> ProgramTest.clickButton "Hit"
                     -- Ensure player has three cards after taking another card
@@ -63,8 +63,8 @@ suite =
                     -- Ensure player lost because hand was over 21
                     |> ProgramTest.ensureView (playerHasMoney 300)
                     |> ProgramTest.expectViewHas [ continueButton ]
-        , describe "Splitting"
-            [ test "Allowed if user has cards with equal value and enough funds" <|
+        , Test.describe "Splitting"
+            [ Test.test "Allowed if user has cards with equal value and enough funds" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -118,7 +118,7 @@ suite =
                         |> ProgramTest.ensureView (toastHasMessage "You won $600!")
                         |> ProgramTest.ensureView (playerHasMoney 700)
                         |> ProgramTest.expectViewHas [ continueButton ]
-            , test "Splitting and getting blackjack (21) does not lock up game" <|
+            , Test.test "Splitting and getting blackjack (21) does not lock up game" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -172,7 +172,7 @@ suite =
                             )
                         |> ProgramTest.ensureView (playerHasMoney 700)
                         |> ProgramTest.expectViewHas [ continueButton ]
-            , test "Splitting and doubling down on first hand does not lock up game" <|
+            , Test.test "Splitting and doubling down on first hand does not lock up game" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -226,7 +226,7 @@ suite =
                         |> ProgramTest.ensureView (toastHasMessage "You won $600!")
                         |> ProgramTest.ensureView (playerHasMoney 700)
                         |> ProgramTest.expectViewHas [ continueButton ]
-            , test "Splitting hands keeps the hands in the expected order" <|
+            , Test.test "Splitting hands keeps the hands in the expected order" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -277,7 +277,7 @@ suite =
                                 ]
                             )
             ]
-        , test "Can't bet more than you have" <|
+        , Test.test "Can't bet more than you have" <|
             \_ ->
                 start
                     (defaultSettings
@@ -285,29 +285,29 @@ suite =
                         |> withDeck []
                     )
                     |> ProgramTest.ensureViewHas
-                        [ Selector.exactText "Balance: $200"
-                        , Selector.all
-                            [ Selector.disabled True
-                            , Selector.classes [ "marker", "_500" ]
+                        [ Test.Html.Selector.exactText "Balance: $200"
+                        , Test.Html.Selector.all
+                            [ Test.Html.Selector.disabled True
+                            , Test.Html.Selector.classes [ "marker", "_500" ]
                             ]
-                        , Selector.all
-                            [ Selector.disabled True
-                            , Selector.classes
+                        , Test.Html.Selector.all
+                            [ Test.Html.Selector.disabled True
+                            , Test.Html.Selector.classes
                                 [ "marker", "_1000" ]
                             ]
                         ]
                     |> ProgramTest.expectViewHas
-                        [ Selector.all
-                            [ Selector.disabled False
-                            , Selector.classes [ "marker", "_50" ]
+                        [ Test.Html.Selector.all
+                            [ Test.Html.Selector.disabled False
+                            , Test.Html.Selector.classes [ "marker", "_50" ]
                             ]
-                        , Selector.all
-                            [ Selector.disabled False
-                            , Selector.classes [ "marker", "_100" ]
+                        , Test.Html.Selector.all
+                            [ Test.Html.Selector.disabled False
+                            , Test.Html.Selector.classes [ "marker", "_100" ]
                             ]
                         ]
-        , describe "Double down"
-            [ test "Double down works" <|
+        , Test.describe "Double down"
+            [ Test.test "Double down works" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -338,7 +338,7 @@ suite =
                                 ]
                             )
                         |> ProgramTest.expectViewHas [ continueButton ]
-            , test "Doubling down is allowed if the player has enough money to do it, money >= bet" <|
+            , Test.test "Doubling down is allowed if the player has enough money to do it, money >= bet" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -360,7 +360,7 @@ suite =
                         |> ProgramTest.ensureView (playerHasMoney 0)
                         |> ProgramTest.advanceTime 6
                         |> ProgramTest.expectViewHas [ continueButton ]
-            , test "Show toast if bust when doubling down" <|
+            , Test.test "Show toast if bust when doubling down" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -383,7 +383,7 @@ suite =
                         |> ProgramTest.ensureView (handHasBusted 0)
                         |> ProgramTest.expectView (toastHasMessage "Bust!")
             ]
-        , test "Bust if more than 21 in value" <|
+        , Test.test "Bust if more than 21 in value" <|
             \_ ->
                 start
                     (defaultSettings
@@ -408,8 +408,8 @@ suite =
                         )
                     |> ProgramTest.clickButton "Hit"
                     |> ProgramTest.expectView (toastHasMessage "Bust!")
-        , describe "Dealer"
-            [ test "Dealer second card should be visible before taking third card" <|
+        , Test.describe "Dealer"
+            [ Test.test "Dealer second card should be visible before taking third card" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -433,7 +433,7 @@ suite =
                         |> ProgramTest.ensureView (toastHasMessage "You won $300!")
                         |> ProgramTest.ensureView (dealerHasCards [ Card Card.Four Card.Spades, Card Card.Three Card.Hearts ])
                         |> ProgramTest.expectViewHas [ continueButton ]
-            , test "Dealer stands on soft 17" <|
+            , Test.test "Dealer stands on soft 17" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -458,8 +458,8 @@ suite =
                         |> ProgramTest.advanceTime 1
                         |> ProgramTest.expectViewHas [ continueButton ]
             ]
-        , describe "Insurance"
-            [ test "You're offered insurance if dealer gets an ace as first card" <|
+        , Test.describe "Insurance"
+            [ Test.test "You're offered insurance if dealer gets an ace as first card" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -470,8 +470,8 @@ suite =
                         |> ProgramTest.advanceTime 4
                         -- Deal four cards
                         |> ProgramTest.expectViewHas
-                            [ Selector.exactText "Buy insurance?" ]
-            , test "You're not offered insurance if you get a blackjack" <|
+                            [ Test.Html.Selector.exactText "Buy insurance?" ]
+            , Test.test "You're not offered insurance if you get a blackjack" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -482,8 +482,8 @@ suite =
                         |> ProgramTest.advanceTime 3
                         |> ProgramTest.ensureView (toastHasMessage "Blackjack!")
                         |> ProgramTest.advanceTime 1
-                        |> ProgramTest.expectViewHasNot [ Selector.exactText "Buy insurance?" ]
-            , test "You're not offered insurance if you can't afford it" <|
+                        |> ProgramTest.expectViewHasNot [ Test.Html.Selector.exactText "Buy insurance?" ]
+            , Test.test "You're not offered insurance if you can't afford it" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -495,8 +495,8 @@ suite =
                         |> ProgramTest.advanceTime 5
                         -- Deal four cards
                         |> ProgramTest.expectViewHasNot
-                            [ Selector.exactText "Buy insurance?" ]
-            , test "If you buy insurance and the dealer has a blackjack, it pays out 2 to 1, so you get back your initial bet" <|
+                            [ Test.Html.Selector.exactText "Buy insurance?" ]
+            , Test.test "If you buy insurance and the dealer has a blackjack, it pays out 2 to 1, so you get back your initial bet" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -507,14 +507,14 @@ suite =
                         |> ProgramTest.advanceTime 4
                         -- Deal four cards
                         |> ProgramTest.ensureViewHas
-                            [ Selector.exactText "Buy insurance?" ]
+                            [ Test.Html.Selector.exactText "Buy insurance?" ]
                         |> ProgramTest.clickButton "Yes"
                         |> ProgramTest.advanceTime 1
                         -- Dealer's second card is shown immediately
                         |> ProgramTest.ensureView (dealerHasCards [ Card.Card Card.Ace Card.Spades, Card.Card Card.King Card.Clubs ])
                         |> ProgramTest.ensureView (toastHasMessage "You got your bet back!")
                         |> ProgramTest.expectViewHas [ continueButton ]
-            , test "If you buy insurance and the dealer doesn't have a blackjack, you continue to play as usual" <|
+            , Test.test "If you buy insurance and the dealer doesn't have a blackjack, you continue to play as usual" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -530,7 +530,7 @@ suite =
                         |> ProgramTest.advanceTime 4
                         -- Deal four cards
                         |> ProgramTest.ensureViewHas
-                            [ Selector.exactText "Buy insurance?" ]
+                            [ Test.Html.Selector.exactText "Buy insurance?" ]
                         |> ProgramTest.clickButton "Yes"
                         -- Dealer didn't have blackjack, second card is not shown before finishing hit or stand phase
                         |> ProgramTest.ensureView (toastHasMessage "Dealer didn't have blackjack!")
@@ -541,7 +541,7 @@ suite =
                         |> ProgramTest.advanceTime 1
                         |> ProgramTest.ensureView (toastHasMessage "You lost $100!")
                         |> ProgramTest.expectViewHas [ continueButton ]
-            , test "If you don't buy insurance and the dealer has a blackjack, you lose your bet" <|
+            , Test.test "If you don't buy insurance and the dealer has a blackjack, you lose your bet" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -552,15 +552,15 @@ suite =
                         |> ProgramTest.advanceTime 4
                         -- Deal four cards
                         |> ProgramTest.ensureViewHas
-                            [ Selector.exactText "Buy insurance?" ]
+                            [ Test.Html.Selector.exactText "Buy insurance?" ]
                         |> ProgramTest.clickButton "No"
                         |> ProgramTest.advanceTime 1
                         -- Dealer had blackjack, so you lose without having to perform hit/stand/double down
                         |> ProgramTest.ensureView (toastHasMessage "You lost $100!")
                         |> ProgramTest.expectViewHas [ continueButton ]
             ]
-        , describe "Statistics"
-            [ test "Statistics is updated as expected" <|
+        , Test.describe "Statistics"
+            [ Test.test "Statistics is updated as expected" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -570,18 +570,18 @@ suite =
                         |> ProgramTest.clickButton "Quit?"
                         |> ProgramTest.clickButton "Statistics"
                         |> ProgramTest.expectViewHas
-                            [ Selector.exactText "Rounds played: 1"
-                            , Selector.exactText "Hands won: 1"
-                            , Selector.exactText "Hands lost: 0"
-                            , Selector.exactText "Win rate: 100%"
-                            , Selector.exactText "Blackjack: 1"
-                            , Selector.exactText "Blackjack push: 0"
-                            , Selector.exactText "Double down: 0"
-                            , Selector.exactText "Biggest hand won: $300"
-                            , Selector.exactText "Biggest hand lost: $0"
-                            , Selector.exactText "Most hands in a round: 1"
+                            [ Test.Html.Selector.exactText "Rounds played: 1"
+                            , Test.Html.Selector.exactText "Hands won: 1"
+                            , Test.Html.Selector.exactText "Hands lost: 0"
+                            , Test.Html.Selector.exactText "Win rate: 100%"
+                            , Test.Html.Selector.exactText "Blackjack: 1"
+                            , Test.Html.Selector.exactText "Blackjack push: 0"
+                            , Test.Html.Selector.exactText "Double down: 0"
+                            , Test.Html.Selector.exactText "Biggest hand won: $300"
+                            , Test.Html.Selector.exactText "Biggest hand lost: $0"
+                            , Test.Html.Selector.exactText "Most hands in a round: 1"
                             ]
-            , test "Splitting is counted correctly in statistics" <|
+            , Test.test "Splitting is counted correctly in statistics" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -599,18 +599,18 @@ suite =
                         |> ProgramTest.clickButton "Quit?"
                         |> ProgramTest.clickButton "Statistics"
                         |> ProgramTest.expectViewHas
-                            [ Selector.exactText "Rounds played: 1"
-                            , Selector.exactText "Hands won: 2"
-                            , Selector.exactText "Hands lost: 0"
-                            , Selector.exactText "Win rate: 100%"
-                            , Selector.exactText "Blackjack: 2"
-                            , Selector.exactText "Blackjack push: 0"
-                            , Selector.exactText "Double down: 0"
-                            , Selector.exactText "Biggest hand won: $300"
-                            , Selector.exactText "Biggest hand lost: $0"
-                            , Selector.exactText "Most hands in a round: 2"
+                            [ Test.Html.Selector.exactText "Rounds played: 1"
+                            , Test.Html.Selector.exactText "Hands won: 2"
+                            , Test.Html.Selector.exactText "Hands lost: 0"
+                            , Test.Html.Selector.exactText "Win rate: 100%"
+                            , Test.Html.Selector.exactText "Blackjack: 2"
+                            , Test.Html.Selector.exactText "Blackjack push: 0"
+                            , Test.Html.Selector.exactText "Double down: 0"
+                            , Test.Html.Selector.exactText "Biggest hand won: $300"
+                            , Test.Html.Selector.exactText "Biggest hand lost: $0"
+                            , Test.Html.Selector.exactText "Most hands in a round: 2"
                             ]
-            , test "Double down is counted correctly in statistics" <|
+            , Test.test "Double down is counted correctly in statistics" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -627,18 +627,18 @@ suite =
                         |> ProgramTest.clickButton "Quit?"
                         |> ProgramTest.clickButton "Statistics"
                         |> ProgramTest.expectViewHas
-                            [ Selector.exactText "Rounds played: 1"
-                            , Selector.exactText "Hands won: 1"
-                            , Selector.exactText "Hands lost: 0"
-                            , Selector.exactText "Win rate: 100%"
-                            , Selector.exactText "Blackjack: 0"
-                            , Selector.exactText "Blackjack push: 0"
-                            , Selector.exactText "Double down: 1"
-                            , Selector.exactText "Biggest hand won: $400"
-                            , Selector.exactText "Biggest hand lost: $0"
-                            , Selector.exactText "Most hands in a round: 1"
+                            [ Test.Html.Selector.exactText "Rounds played: 1"
+                            , Test.Html.Selector.exactText "Hands won: 1"
+                            , Test.Html.Selector.exactText "Hands lost: 0"
+                            , Test.Html.Selector.exactText "Win rate: 100%"
+                            , Test.Html.Selector.exactText "Blackjack: 0"
+                            , Test.Html.Selector.exactText "Blackjack push: 0"
+                            , Test.Html.Selector.exactText "Double down: 1"
+                            , Test.Html.Selector.exactText "Biggest hand won: $400"
+                            , Test.Html.Selector.exactText "Biggest hand lost: $0"
+                            , Test.Html.Selector.exactText "Most hands in a round: 1"
                             ]
-            , test "Blackjack push is counted correctly in statistics" <|
+            , Test.test "Blackjack push is counted correctly in statistics" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -653,19 +653,19 @@ suite =
                         |> ProgramTest.clickButton "Quit?"
                         |> ProgramTest.clickButton "Statistics"
                         |> ProgramTest.expectViewHas
-                            [ Selector.exactText "Rounds played: 1"
-                            , Selector.exactText "Hands won: 0"
-                            , Selector.exactText "Hands lost: 0"
-                            , Selector.exactText "Win rate: 0%"
-                            , Selector.exactText "Blackjack: 1"
-                            , Selector.exactText "Blackjack push: 1"
-                            , Selector.exactText "Push: 0"
-                            , Selector.exactText "Double down: 0"
-                            , Selector.exactText "Biggest hand won: $100"
-                            , Selector.exactText "Biggest hand lost: $0"
-                            , Selector.exactText "Most hands in a round: 1"
+                            [ Test.Html.Selector.exactText "Rounds played: 1"
+                            , Test.Html.Selector.exactText "Hands won: 0"
+                            , Test.Html.Selector.exactText "Hands lost: 0"
+                            , Test.Html.Selector.exactText "Win rate: 0%"
+                            , Test.Html.Selector.exactText "Blackjack: 1"
+                            , Test.Html.Selector.exactText "Blackjack push: 1"
+                            , Test.Html.Selector.exactText "Push: 0"
+                            , Test.Html.Selector.exactText "Double down: 0"
+                            , Test.Html.Selector.exactText "Biggest hand won: $100"
+                            , Test.Html.Selector.exactText "Biggest hand lost: $0"
+                            , Test.Html.Selector.exactText "Most hands in a round: 1"
                             ]
-            , test "Push is counted correctly in statistics" <|
+            , Test.test "Push is counted correctly in statistics" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -681,19 +681,19 @@ suite =
                         |> ProgramTest.clickButton "Quit?"
                         |> ProgramTest.clickButton "Statistics"
                         |> ProgramTest.expectViewHas
-                            [ Selector.exactText "Rounds played: 1"
-                            , Selector.exactText "Hands won: 0"
-                            , Selector.exactText "Hands lost: 0"
-                            , Selector.exactText "Win rate: 0%"
-                            , Selector.exactText "Blackjack: 0"
-                            , Selector.exactText "Blackjack push: 0"
-                            , Selector.exactText "Push: 1"
-                            , Selector.exactText "Double down: 0"
-                            , Selector.exactText "Biggest hand won: $100"
-                            , Selector.exactText "Biggest hand lost: $0"
-                            , Selector.exactText "Most hands in a round: 1"
+                            [ Test.Html.Selector.exactText "Rounds played: 1"
+                            , Test.Html.Selector.exactText "Hands won: 0"
+                            , Test.Html.Selector.exactText "Hands lost: 0"
+                            , Test.Html.Selector.exactText "Win rate: 0%"
+                            , Test.Html.Selector.exactText "Blackjack: 0"
+                            , Test.Html.Selector.exactText "Blackjack push: 0"
+                            , Test.Html.Selector.exactText "Push: 1"
+                            , Test.Html.Selector.exactText "Double down: 0"
+                            , Test.Html.Selector.exactText "Biggest hand won: $100"
+                            , Test.Html.Selector.exactText "Biggest hand lost: $0"
+                            , Test.Html.Selector.exactText "Most hands in a round: 1"
                             ]
-            , test "Statistics is persisted over multiple rounds" <|
+            , Test.test "Statistics is persisted over multiple rounds" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -718,18 +718,18 @@ suite =
                         |> ProgramTest.clickButton "Quit?"
                         |> ProgramTest.clickButton "Statistics"
                         |> ProgramTest.expectViewHas
-                            [ Selector.exactText "Rounds played: 2"
-                            , Selector.exactText "Hands won: 1"
-                            , Selector.exactText "Hands lost: 1"
-                            , Selector.exactText "Win rate: 50%"
-                            , Selector.exactText "Blackjack: 0"
-                            , Selector.exactText "Blackjack push: 0"
-                            , Selector.exactText "Double down: 0"
-                            , Selector.exactText "Biggest hand won: $200"
-                            , Selector.exactText "Biggest hand lost: $100"
-                            , Selector.exactText "Most hands in a round: 1"
+                            [ Test.Html.Selector.exactText "Rounds played: 2"
+                            , Test.Html.Selector.exactText "Hands won: 1"
+                            , Test.Html.Selector.exactText "Hands lost: 1"
+                            , Test.Html.Selector.exactText "Win rate: 50%"
+                            , Test.Html.Selector.exactText "Blackjack: 0"
+                            , Test.Html.Selector.exactText "Blackjack push: 0"
+                            , Test.Html.Selector.exactText "Double down: 0"
+                            , Test.Html.Selector.exactText "Biggest hand won: $200"
+                            , Test.Html.Selector.exactText "Biggest hand lost: $100"
+                            , Test.Html.Selector.exactText "Most hands in a round: 1"
                             ]
-            , test "Most player money in a game is updated correctly" <|
+            , Test.test "Most player money in a game is updated correctly" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -739,9 +739,9 @@ suite =
                         |> ProgramTest.clickButton "Quit?"
                         |> ProgramTest.clickButton "Statistics"
                         |> ProgramTest.expectViewHas
-                            [ Selector.exactText "Highest balance: $600"
+                            [ Test.Html.Selector.exactText "Highest balance: $600"
                             ]
-            , test "Win rate is formatted correctly (rounded to two decimals if not a whole number)" <|
+            , Test.test "Win rate is formatted correctly (rounded to two decimals if not a whole number)" <|
                 \_ ->
                     start
                         (defaultSettings
@@ -749,7 +749,7 @@ suite =
                         )
                         |> ProgramTest.clickButton "Statistics"
                         |> ProgramTest.expectViewHas
-                            [ Selector.exactText "Win rate: 33.33%"
+                            [ Test.Html.Selector.exactText "Win rate: 33.33%"
                             ]
             ]
         ]
@@ -759,83 +759,83 @@ suite =
 -- Custom selectors
 
 
-allCards : List Card.Card -> List Selector.Selector
+allCards : List Card.Card -> List Test.Html.Selector.Selector
 allCards cards =
-    List.map (\c1 -> Selector.all [ cardValue c1 ]) cards
+    List.map (\c1 -> Test.Html.Selector.all [ cardValue c1 ]) cards
 
 
-cardValue : Card.Card -> Selector.Selector
+cardValue : Card.Card -> Test.Html.Selector.Selector
 cardValue card =
-    Selector.attribute (Attributes.attribute "test-id" (Card.toString card))
+    Test.Html.Selector.attribute (Html.Attributes.attribute "test-id" (Card.toString card))
 
 
-playerHands : Query.Single msg -> Query.Multiple msg
+playerHands : Test.Html.Query.Single msg -> Test.Html.Query.Multiple msg
 playerHands query =
     query
-        |> Query.findAll [ Selector.class "player" ]
-        |> Query.first
-        |> Query.findAll [ Selector.class "hand" ]
+        |> Test.Html.Query.findAll [ Test.Html.Selector.class "player" ]
+        |> Test.Html.Query.first
+        |> Test.Html.Query.findAll [ Test.Html.Selector.class "hand" ]
 
 
-handHasCards : Int -> List Card -> Query.Single msg -> Expect.Expectation
+handHasCards : Int -> List Card -> Test.Html.Query.Single msg -> Expect.Expectation
 handHasCards index cards query =
     query
         |> playerHands
-        |> Query.index index
-        |> Query.has (allCards cards)
+        |> Test.Html.Query.index index
+        |> Test.Html.Query.has (allCards cards)
 
 
-playerHasMoney : Int -> Query.Single msg -> Expect.Expectation
+playerHasMoney : Int -> Test.Html.Query.Single msg -> Expect.Expectation
 playerHasMoney amount query =
     query
-        |> Query.find [ Selector.class "player-money" ]
-        |> Query.has [ Selector.exactText ("Balance: " ++ Main.toDollars amount) ]
+        |> Test.Html.Query.find [ Test.Html.Selector.class "player-money" ]
+        |> Test.Html.Query.has [ Test.Html.Selector.exactText ("Balance: " ++ Main.toDollars amount) ]
 
 
-handHasBet : Int -> Int -> Query.Single msg -> Expect.Expectation
+handHasBet : Int -> Int -> Test.Html.Query.Single msg -> Expect.Expectation
 handHasBet index amount query =
     query
         |> playerHands
-        |> Query.index index
-        |> Query.has [ Selector.exactText (Main.toDollars amount) ]
+        |> Test.Html.Query.index index
+        |> Test.Html.Query.has [ Test.Html.Selector.exactText (Main.toDollars amount) ]
 
 
-handHasBusted : Int -> Query.Single msg -> Expect.Expectation
+handHasBusted : Int -> Test.Html.Query.Single msg -> Expect.Expectation
 handHasBusted index query =
     query
         |> playerHands
-        |> Query.index index
-        |> Query.has [ Selector.class "busted" ]
+        |> Test.Html.Query.index index
+        |> Test.Html.Query.has [ Test.Html.Selector.class "busted" ]
 
 
-continueButton : Selector.Selector
+continueButton : Test.Html.Selector.Selector
 continueButton =
-    Selector.exactText "Continue?"
+    Test.Html.Selector.exactText "Continue?"
 
 
-toastHasMessage : String -> Query.Single msg -> Expect.Expectation
+toastHasMessage : String -> Test.Html.Query.Single msg -> Expect.Expectation
 toastHasMessage message query =
     query
-        |> Query.find [ Selector.class "message" ]
-        |> Query.has [ Selector.exactText message ]
+        |> Test.Html.Query.find [ Test.Html.Selector.class "message" ]
+        |> Test.Html.Query.has [ Test.Html.Selector.exactText message ]
 
 
-dealerSecondCardIsNotVisible : Query.Single msg -> Expect.Expectation
+dealerSecondCardIsNotVisible : Test.Html.Query.Single msg -> Expect.Expectation
 dealerSecondCardIsNotVisible query =
     query
-        |> Query.find [ Selector.class "dealer" ]
-        |> Query.find [ Selector.class "cards" ]
-        |> Query.has [ Selector.class "hidden" ]
+        |> Test.Html.Query.find [ Test.Html.Selector.class "dealer" ]
+        |> Test.Html.Query.find [ Test.Html.Selector.class "cards" ]
+        |> Test.Html.Query.has [ Test.Html.Selector.class "hidden" ]
 
 
-dealerHasCards : List Card.Card -> Query.Single msg -> Expect.Expectation
+dealerHasCards : List Card.Card -> Test.Html.Query.Single msg -> Expect.Expectation
 dealerHasCards cards query =
     query
-        |> Query.find [ Selector.class "dealer" ]
-        |> Query.find [ Selector.class "cards" ]
+        |> Test.Html.Query.find [ Test.Html.Selector.class "dealer" ]
+        |> Test.Html.Query.find [ Test.Html.Selector.class "cards" ]
         |> Expect.all
-            [ Query.has (allCards cards)
-            , Query.hasNot [ Selector.class "hidden" ]
+            [ Test.Html.Query.has (allCards cards)
+            , Test.Html.Query.hasNot [ Test.Html.Selector.class "hidden" ]
             ]
 
 
@@ -981,10 +981,10 @@ start settings =
 clickMarker : Int -> ProgramTest.ProgramTest model msg effect -> ProgramTest.ProgramTest model msg effect
 clickMarker amount =
     ProgramTest.simulateDomEvent
-        (Query.find
-            [ Selector.tag "button"
-            , Selector.disabled False
-            , Selector.classes [ "marker", "_" ++ String.fromInt amount ]
+        (Test.Html.Query.find
+            [ Test.Html.Selector.tag "button"
+            , Test.Html.Selector.disabled False
+            , Test.Html.Selector.classes [ "marker", "_" ++ String.fromInt amount ]
             ]
         )
         Test.Html.Event.click
